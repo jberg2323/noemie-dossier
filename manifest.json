@@ -1,0 +1,1 @@
+{"name": "The Noemie Dossier", "short_name": "Noemie", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#143B3C", "theme_color": "#143B3C", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

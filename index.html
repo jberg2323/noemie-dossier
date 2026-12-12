@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Noemie Dossier</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Noemie">
+<meta name="theme-color" content="#143B3C">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#143B3C; --moss:#C4563A; --mint:#F2F7F4; --paper:#FBFDFB; --gold:#F08A6B; --ink:#102A2B;
+  --bg:var(--mint); --card:var(--paper); --fg:var(--ink); --muted:#5F7270; --line:#D5E3DE; --accent:var(--moss); --accent-ink:#fff; --hero:var(--forest); --hero-fg:#F1F6F3; --chip:#E3EEEA;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#0C1A1A; --card:#132524; --fg:#E7F0EC; --muted:#9AB3AD; --line:#244240; --accent:#F0957A; --accent-ink:#0C1A1A; --hero:#081212; --hero-fg:#E7F0EC; --chip:#1B3331; color-scheme:dark;
+}}
+:root[data-theme="dark"]{ --bg:#0C1A1A; --card:#132524; --fg:#E7F0EC; --muted:#9AB3AD; --line:#244240; --accent:#F0957A; --accent-ink:#0C1A1A; --hero:#081212; --hero-fg:#E7F0EC; --chip:#1B3331; color-scheme:dark; }
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:"DM Sans",-apple-system,"Helvetica Neue",Arial,sans-serif; font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; height:100%; -webkit-tap-highlight-color:transparent}
+h1,h2,h3,.serif{font-family:"Fraunces","Iowan Old Style",Georgia,serif; font-weight:400; letter-spacing:-0.01em; margin:0}
+img,svg{max-width:100%}
+button{font:inherit; color:inherit}
+.view{display:none; padding:0 18px 110px}
+.view.active{display:block}
+.inner{max-width:560px; margin:0 auto}
+.hero{background:var(--hero); color:var(--hero-fg); margin:0 -18px; padding:calc(22px + env(safe-area-inset-top,0px)) 18px 26px}
+.hero .inner{display:flex; flex-direction:column; gap:10px}
+.hero h1{font-size:40px; line-height:1; font-variation-settings:"opsz" 144; }
+.hero h1 em{font-style:italic; font-weight:300}
+.hero p.sub{margin:0; color:#C9DEDA; font-size:14px}
+.wheel-wrap{position:relative; width:100%; max-width:340px; margin:8px auto 0}
+.wheel-wrap svg{width:100%; height:auto; display:block}
+.planet{cursor:pointer}
+.planet circle{transition:r .15s}
+.planet.sel circle{stroke:var(--gold); stroke-width:3}
+.planet text{font-family:"Fraunces",Georgia,serif; font-size:13px; fill:#F1F6F3; pointer-events:none}
+.sign-label{font-family:"Fraunces",Georgia,serif; font-size:10px; fill:#9CC3BE}
+.readout{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px 14px; min-height:84px}
+.readout h3{font-size:18px; color:var(--gold)}
+.readout p{margin:4px 0 0; font-size:14px; color:#D9E8E3}
+.readout .hint{color:#9CC3BE; font-size:13px}
+.sec{margin-top:26px}
+.sec h2{font-size:28px; line-height:1.1; margin-bottom:6px}
+.lede{color:var(--muted); margin:0 0 14px; font-size:15px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px}
+.facts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.fact{background:var(--chip); border-radius:12px; padding:10px 12px}
+.fact b{display:block; font-family:"Fraunces",Georgia,serif; font-weight:500; font-size:20px; line-height:1.1}
+.fact span{font-size:12px; color:var(--muted)}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:14px 2px; gap:10px}
+summary::-webkit-details-marker{display:none}
+summary .t{font-family:"Fraunces",Georgia,serif; font-size:20px}
+summary .s{font-size:13px; color:var(--muted); display:block}
+summary .arrow{width:28px; height:28px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; flex:none; transition:transform .2s}
+details[open] summary .arrow{transform:rotate(45deg); background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+details .body{padding:0 2px 16px; font-size:15px}
+details .body p{margin:0 0 10px}
+.conf{display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--muted); margin-left:6px; vertical-align:middle}
+.tag{display:inline-block; font-size:13px; padding:4px 10px; border-radius:999px; background:var(--chip); margin:0 6px 6px 0}
+.ll{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px}
+.ll button{background:var(--chip); border:1px solid transparent; border-radius:12px; padding:10px 4px; font-size:12px; line-height:1.15; display:flex; flex-direction:column; align-items:center; gap:4px; min-height:64px}
+.ll button .n{font-family:"Fraunces",Georgia,serif; font-size:22px; font-weight:500; line-height:1}
+.ll button.hot{background:var(--accent); color:var(--accent-ink)}
+.ll-note{font-size:13px; color:var(--muted); margin-top:8px}
+.step{display:flex; gap:12px; align-items:flex-start; padding:14px 2px; border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.chk{flex:none; width:30px; height:30px; border-radius:50%; border:2px solid var(--accent); background:transparent; display:grid; place-items:center; margin-top:2px}
+.chk svg{opacity:0; transition:opacity .15s}
+.step.done .chk{background:var(--accent)}
+.step.done .chk svg{opacity:1}
+.step.done .txt h3{text-decoration:line-through; text-decoration-color:var(--muted); opacity:.7}
+.step .txt h3{font-size:19px; margin-bottom:3px}
+.step .txt p{margin:0; font-size:14px; color:var(--muted)}
+.step .why{font-size:13px; margin-top:6px; color:var(--fg); background:var(--chip); border-radius:10px; padding:8px 10px}
+.progress{height:8px; background:var(--chip); border-radius:99px; overflow:hidden; margin:10px 0 6px}
+.progress i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+.burger{display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line)}
+.burger:last-child{border-bottom:1px solid var(--line)}
+.burger .rank{font-family:"Fraunces",Georgia,serif; font-size:24px; width:30px; color:var(--muted); text-align:center}
+.burger .name{flex:1}
+.burger .name b{display:block; font-weight:600}
+.burger .name span{font-size:13px; color:var(--muted)}
+.stars{display:flex; gap:3px}
+.stars button{width:30px; height:34px; border:0; background:none; padding:0; font-size:20px; color:var(--line)}
+.stars button.on{color:var(--gold)}
+.add{display:flex; gap:8px; margin-top:12px}
+.add input{flex:1; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:12px; padding:12px 14px; font:inherit; font-size:16px}
+.btn{border:0; background:var(--accent); color:var(--accent-ink); border-radius:12px; padding:12px 16px; font-weight:600}
+.btn.ghost{background:var(--chip); color:var(--fg)}
+.note{font-size:13px; color:var(--muted)}
+.cats{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px}
+.cats button{border:1px solid var(--line); background:var(--card); border-radius:999px; padding:8px 13px; font-size:14px}
+.cats button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.txtcard{background:var(--hero); color:var(--hero-fg); border-radius:16px; padding:18px 18px 14px; margin-bottom:10px}
+.txtcard p{font-family:"Fraunces",Georgia,serif; font-size:21px; line-height:1.3; margin:0 0 14px; min-height:84px}
+.txtcard .row{display:flex; gap:8px}
+.txtcard .row button{flex:1; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:var(--hero-fg); border-radius:12px; padding:11px; font-weight:600}
+.txtcard .row button.primary{background:var(--gold); color:#1c1a12; border-color:var(--gold)}
+.ideas{margin:0; padding:0; list-style:none}
+.ideas li{padding:10px 0; border-top:1px solid var(--line); font-size:15px}
+.ideas li:first-child{border-top:0}
+.ideas li b{font-weight:600}
+.moon{counter-reset:m}
+.moon .card{display:flex; gap:12px}
+.moon .card::before{counter-increment:m; content:counter(m); font-family:"Fraunces",Georgia,serif; font-size:30px; line-height:1; color:var(--gold); flex:none; width:30px}
+.moon .card h3{font-size:19px; margin-bottom:4px}
+.moon .card p{margin:0; font-size:14px; color:var(--muted)}
+textarea.notes{width:100%; min-height:120px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:12px; padding:12px 14px; font:inherit; font-size:16px; resize:vertical}
+.src p{margin:0 0 10px; font-size:14px}
+.src b{font-weight:600}
+nav.tabs{position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px)); z-index:20}
+nav.tabs button{flex:1; border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; font-size:10.5px; color:var(--muted); border-radius:12px; min-width:0}
+nav.tabs button svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.topbar{position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top,0px); background:var(--hero); z-index:30}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<section class="view active" id="v-chart">
+  <div class="hero"><div class="inner">
+    <h1>The Noemie <em>Dossier</em></h1>
+    <p class="sub">Noemie · born July 20, 1984, 6:59 PM, Jamaica, NY</p>
+    <div class="wheel-wrap"><svg id="wheel" viewBox="0 0 340 340" role="img" aria-label="Natal chart wheel, tap a planet"></svg></div>
+    <div class="readout" id="readout"><h3>Tap a planet</h3><p class="hint">Each one is a lever in the friendship. Start with the Sun, then the Moon.</p></div>
+  </div></div>
+  <div class="inner">
+    <div class="sec">
+      <h2>At a glance</h2>
+      <div class="facts">
+        <div class="fact"><b>Cancer</b><span>Sun · 28°, on the Leo cusp</span></div>
+        <div class="fact"><b>Aries</b><span>Moon · ~26°</span></div>
+        <div class="fact"><b>Capricorn</b><span>Rising · ~7°, Jupiter on it</span></div>
+        <div class="fact"><b>Leo ×2</b><span>Venus and Mercury</span></div>
+        <div class="fact"><b>Scorpio ×2</b><span>Mars and Saturn, together near the MC</span></div>
+        <div class="fact"><b>4 / 2 / 1</b><span>Life Path · Birthday · Personal Year</span></div>
+        <div class="fact"><b>3/5</b><span>Human Design profile</span></div>
+        <div class="fact"><b>Wood Rat</b><span>Chinese zodiac</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>The systems</h2>
+      <p class="lede">Open each one. The parts that disagree are as useful as the parts that rhyme.</p>
+      <details open>
+        <summary><div><span class="t">Astrology</span><span class="s">A protector with a fighter's heart</span></div><span class="arrow">+</span></summary>
+        <div class="body">
+          <p><b>Cancer Sun at the Leo cusp.</b> Loyal, nurturing, remembers everything, hard shell most people never get past, and a Leo edge that lights up a room. She decides who is hers and goes to the wall for them.</p>
+          <p><b>Aries Moon.</b> Feels fast and hot, says it, moves on. Quick to anger, quick to forgive. Needs action when upset, not a long talk, and people who don't take the flash personally.</p>
+          <p><b>Capricorn rising with Jupiter on it.</b> Composed, capable, a little reserved on first contact, with a big warm presence inside. Lucky when she steps forward.</p>
+          <p><b>Venus and Mercury in Leo.</b> Loves big and loyally, needs to be appreciated out loud. Taken for granted is the fastest way to lose her.</p>
+          <p><b>Mars and Saturn together in Scorpio, near the Midheaven.</b> A slow-burn, never-quit engine: strategic, private, relentless, and harder on herself than anyone else would be.</p>
+        </div>
+      </details>
+      <details>
+        <summary><div><span class="t">Numerology</span><span class="s">The builder who works best beside someone</span></div><span class="arrow">+</span></summary>
+        <div class="body">
+          <span class="tag">Life Path 4</span><span class="tag">Birthday 2</span><span class="tag">Personal Year 1</span>
+          <p style="margin-top:8px"><b>Life Path 4</b> is the builder: practical, loyal, structured, the one everyone leans on. <b>Birthday 2</b> is the partner and peacemaker, strongest alongside someone.</p>
+          <p><b>Personal Year 1</b> (from her July 2026 birthday) is the start of a new nine-year cycle. Whatever she begins now sets the tone for the decade.</p>
+          <p>Name numbers (Expression, Soul Urge, Personality) need her full birth-certificate name; add it and they can be filled in.</p>
+        </div>
+      </details>
+      <details>
+        <summary><div><span class="t">Human Design</span><span class="s">Likely Generator · 3/5 · Cross of Laws</span></div><span class="arrow">+</span></summary>
+        <div class="body">
+          <span class="tag">Sun 56.3</span><span class="tag">Earth 60.3</span><span class="tag">Design Sun 3.5</span><span class="tag">Design Earth 50.5</span>
+          <p style="margin-top:8px"><b>Likely a Generator</b> <span class="conf">verify</span>: real stamina, built to respond rather than initiate. Bring her things and let her gut say yes or no; pushing her into what she never wanted burns her out.</p>
+          <p><b>3/5 profile.</b> Experimenter and Heretic. She learns by trying what doesn't work, and strangers project expectations onto her before they know her. Don't be one of them.</p>
+          <p><b>Gate 56</b> is the storyteller. <b>Gate 3</b> is order out of chaos. <b>Gate 60</b> is limitation that becomes strength. <b>Gate 50</b> is values, the keeper of the tribe.</p>
+          <p><b>Cross of Laws.</b> Purpose through structure and values: making the rules that let people live well together.</p>
+        </div>
+      </details>
+      <details>
+        <summary><div><span class="t">Gene Keys</span><span class="s">Enrichment, realism, innovation, harmony</span></div><span class="arrow">+</span></summary>
+        <div class="body">
+          <p><b>Life's Work · 56</b> Distraction → Enrichment → Intoxication. Stories that nourish, not just stimulate.</p>
+          <p><b>Evolution · 60</b> Limitation → Realism → Justice. Freedom inside limits.</p>
+          <p><b>Radiance · 3</b> Chaos → Innovation → Innocence. Mess as the start of something new.</p>
+          <p><b>Purpose · 50</b> Corruption → Equilibrium → Harmony. Keeping the tribe in balance.</p>
+        </div>
+      </details>
+      <details>
+        <summary><div><span class="t">Chinese zodiac</span><span class="s">Wood Rat</span></div><span class="arrow">+</span></summary>
+        <div class="body"><p>Quick, clever, resourceful, fiercely loyal to her people. Wood adds warmth, growth and community. Wood Rats build networks, keep their circle fed, and land on their feet.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-profile">
+  <div class="inner">
+    <div class="sec">
+      <h2>How she's wired</h2>
+      <p class="lede">The synthesis, in plain English.</p>
+      <div class="card">
+        <p style="margin:0 0 10px">She is a protector with a fighter's heart and a builder's hands. Cancer makes her loyal and nurturing; the Aries Moon makes her fast, honest and brave; Capricorn rising with Jupiter makes her look composed while carrying a big, lucky warmth; Leo makes her love out loud and need appreciation out loud; Mars and Saturn in Scorpio give her a quiet, relentless long-game engine.</p>
+        <p style="margin:0 0 10px">She learns by doing, people project expectations onto her, and her gut is smarter than her overthinking. Show up for her people and appreciate her publicly, and you're in for life.</p>
+        <p style="margin:0">Her year since July 2026 is a fresh nine-year cycle. Help her begin boldly.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Love language tracker</h2>
+      <p class="lede">Unknown so far. Tap one each time she visibly lights up and let the data decide.</p>
+      <div class="card">
+        <div class="ll" id="ll"></div>
+        <p class="ll-note" id="ll-note">No data yet. Run the experiment for two weeks.</p>
+        <button class="btn ghost" style="margin-top:10px; font-size:13px; padding:8px 12px" onclick="resetLL()">Reset counts</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Do / don't</h2>
+      <div class="card">
+        <p style="margin:0 0 6px"><b>Do:</b> appreciate her out loud. Show up for her people. Bring options and let her gut pick. Fix mistakes fast. Celebrate her wins big.</p>
+        <p style="margin:0"><b>Don't:</b> take her Aries flash personally. Take her for granted. Push her into things she didn't say yes to. Pile expectations on her. Forget her people's names.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-texts">
+  <div class="inner">
+    <div class="sec">
+      <h2>What to text her</h2>
+      <p class="lede">Pick a lane, tap Another until one sounds like you, copy, send. Leo Venus wants to be appreciated out loud; Aries Moon wants it short and real.</p>
+      <div class="cats" id="cats"></div>
+      <div class="txtcard"><p id="txt"></p><div class="row"><button onclick="nextTxt()">Another</button><button class="primary" id="copybtn" onclick="copyTxt()">Copy</button></div></div>
+      <p class="note">Rules: one text, not three. Ask one question, not a list. If she goes quiet, wait; the next one is on her.</p>
+    </div>
+    <div class="sec">
+      <h2>Things she's told me</h2>
+      <p class="lede">Log details here the minute she mentions them. A Cancer Sun remembers everything, so what you remember about her people counts double.</p>
+      <textarea class="notes" id="notes" placeholder="Her mom's name. The names of her people and what they are going through. The thing she said she wanted to try. Dates that matter."></textarea>
+      <p class="note" id="notesnote">Saved on this phone.</p>
+    </div>
+    <div class="sec">
+      <h2>Love language idea bank</h2>
+      <p class="lede">All five, built for her chart. Rotate them and log hits on the Her tab.</p>
+      <details open>
+        <summary><div><span class="t">Words</span><span class="s">Out loud, specific, often</span></div><span class="arrow">+</span></summary>
+        <div class="body"><ul class="ideas">
+          <li><b>Appreciate her publicly.</b> Venus and Mercury in Leo. Say the specific thing in front of people.</li>
+          <li><b>Thank her for the invisible work.</b> Mars-Saturn in Scorpio: the work nobody saw is the work she's proudest of. Notice it.</li>
+          <li><b>Short and real.</b> Aries Moon. One true sentence beats a paragraph.</li>
+          <li><b>Ask about her people.</b> Cancer Sun. "How's your mom?" is a love language.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><div><span class="t">Time</span><span class="s">Home base, then adventure</span></div><span class="arrow">+</span></summary>
+        <div class="body"><ul class="ideas">
+          <li><b>Be in her home or host her in yours.</b> Cancer nests. A meal at a table beats a restaurant.</li>
+          <li><b>Do something, don't just talk.</b> Aries Moon and Generator energy want motion: a walk, a project, a game.</li>
+          <li><b>Show up to her people's things.</b> Birthdays, recitals, the hospital visit. That's her real circle.</li>
+          <li><b>Let her respond.</b> Offer two or three real options and let her gut choose.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><div><span class="t">Gifts</span><span class="s">Warm, personal, a little bit showy</span></div><span class="arrow">+</span></summary>
+        <div class="body"><ul class="ideas">
+          <li><b>Something for her home.</b> Cancer: a thing that lives in her space and reminds her of you.</li>
+          <li><b>Make it a moment.</b> Leo Venus. The presentation matters as much as the gift.</li>
+          <li><b>Food, made or found.</b> Cancer and Gate 50 (the tribe's hearth). Feeding her is love.</li>
+          <li><b>July 20 as a real event.</b> Summer birthdays get lost in travel season. Don't let hers.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><div><span class="t">Acts</span><span class="s">Take care of her people</span></div><span class="arrow">+</span></summary>
+        <div class="body"><ul class="ideas">
+          <li><b>Help someone she loves.</b> The fastest way into a Cancer heart is through the people she protects.</li>
+          <li><b>Fix it fast when you're wrong.</b> Aries Moon forgives quickly if you move quickly.</li>
+          <li><b>Carry a piece of the load</b> without making her ask. Life Path 4 carries too much.</li>
+          <li><b>Remember the details.</b> Names, dates, what her people are going through.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><div><span class="t">Touch</span><span class="s">Warm and real, not performative</span></div><span class="arrow">+</span></summary>
+        <div class="body"><ul class="ideas">
+          <li><b>Real hugs.</b> Cancer and Leo both: she's physical with her people.</li>
+          <li><b>Celebration touch.</b> Leo Venus loves the high-five, the shoulder grab, the hype.</li>
+          <li><b>Read the shell.</b> When she's withdrawn, presence beside her, not pressure.</li>
+          <li><b>Comfort touch when her people are hurting.</b> That's when she needs it most and asks least.</li>
+        </ul></div>
+      </details>
+    </div>
+    <div class="sec moon">
+      <h2>To the moon</h2>
+      <p class="lede">The moves that turn a good friend into a best friend for life.</p>
+      <div class="card"><div><h3>Appreciate her out loud</h3><p>Venus and Mercury in Leo. Being taken for granted is the one unforgivable thing. Say the specific thing, in front of people, often.</p></div></div>
+      <div class="card"><div><h3>Show up for her people</h3><p>Cancer Sun. She loves through the circle she protects. Be good to them and you're family.</p></div></div>
+      <div class="card"><div><h3>Don't flinch at the flash</h3><p>Aries Moon. She'll get hot fast and cool fast. Stay steady, fix what's yours quickly, and never hold it over her.</p></div></div>
+      <div class="card"><div><h3>Bring options, not orders</h3><p>Generator mechanics. Put real choices in front of her and let her gut answer. Never push her into a yes.</p></div></div>
+      <div class="card"><div><h3>See the work nobody saw</h3><p>Mars and Saturn in Scorpio near the Midheaven. The invisible grind is where her pride lives. Notice it and name it.</p></div></div>
+      <div class="card"><div><h3>Drop the expectations</h3><p>5th line. People hand her a role before they know her. Be the friend who needs her to be nobody but herself.</p></div></div>
+      <div class="card"><div><h3>Own July 20</h3><p>Plan it, host it, make it a moment. Cancer wants the gathering; Leo wants the spotlight.</p></div></div>
+      <div class="card"><div><h3>Be the 1 AM call</h3><p>Say it once, plainly: "If it goes sideways, you call me, any hour." Then answer when it does. That's the whole moon.</p></div></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-playbook">
+  <div class="inner">
+    <div class="sec">
+      <h2>The playbook</h2>
+      <p class="lede">Six moves. Check them off as you do them. Progress saves on this phone.</p>
+      <div class="progress"><i id="pbar"></i></div>
+      <p class="note" id="pnote">0 of 6</p>
+      <div id="steps"></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-burgers">
+  <div class="inner">
+    <div class="sec">
+      <h2>The adventure list</h2>
+      <p class="lede">Aries Moon and Generator energy want motion. Rate each one after you do it together.</p>
+      <div id="burgers"></div>
+      <div class="add">
+        <input id="newb" placeholder="Add an adventure" aria-label="Add an adventure">
+        <button class="btn" onclick="addBurger()">Add</button>
+      </div>
+      <p class="note" style="margin-top:10px">Rule: offer two or three, let her gut pick. Never push.</p>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-sources">
+  <div class="inner">
+    <div class="sec src">
+      <h2>How I got this</h2>
+      <p class="lede">What's solid, what's a hand calculation, and what to verify.</p>
+      <div class="card">
+        <p><b>Birth data.</b> July 20, 1984, 6:59 PM, Jamaica (Queens), New York → 22:59 UT (Eastern Daylight Time). Coordinates 40.7°N, 73.8°W.</p>
+        <p><b>Sun.</b> From the date; about 28° Cancer, two degrees from the Leo cusp. High confidence.</p>
+        <p><b>Moon.</b> Counted from the July 28, 1984 new moon backward (~7.9 days × ~13°/day), landing in late Aries. Moderate confidence; a few degrees either way, but Aries holds.</p>
+        <p><b>Ascendant and Midheaven.</b> Sidereal-time calculation by hand: Ascendant ~7° Capricorn, Midheaven ~3° Scorpio, which puts Mars and Saturn near the Midheaven. Moderate confidence; a 15-minute birth-time error moves the Ascendant ~4°.</p>
+        <p><b>Other planets.</b> From remembered mid-1984 positions. High confidence for Jupiter (early Capricorn, on the Ascendant), Saturn and Mars in Scorpio, Uranus, Neptune, Pluto; moderate for Venus and Mercury in Leo and the Node in Taurus/Gemini.</p>
+        <p><b>Numerology.</b> Birth date only (7+20+1984 → Life Path 4; Birthday 2; Personal Year 1 from July 2026). No full name was given, so Expression, Soul Urge and Personality are not computed.</p>
+        <p><b>Human Design.</b> Sun 28° Cancer maps to Gate 56.3; design Sun 88° earlier to Gate 3.5. Profile 3/5 and the Right Angle Cross of Laws are solid. Generator is the likely type from the sacral gates I could place; verify with a proper chart.</p>
+        <p><b>Gene Keys.</b> Follow directly from the Human Design gates.</p>
+        <p><b>Adventure list.</b> My suggestions, no search. Love language, favorite color, food and stories were not supplied; add them and the texts and gifts can be tuned.</p>
+        <p><b>To raise confidence:</b> run the birth data through astro.com and mybodygraph.com and check the Moon degree, the Ascendant, and the HD type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<nav class="tabs" aria-label="Sections">
+  <button data-v="chart" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Chart</button>
+  <button data-v="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Her</button>
+  <button data-v="texts"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Texts</button>
+  <button data-v="playbook"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Playbook</button>
+  <button data-v="burgers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-4 0 2-6z"/></svg>Adventures</button>
+  <button data-v="sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Sources</button>
+</nav>
+<script>
+const store = {
+  get(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active', s.id==='v-'+v));
+  tabs.forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  window.scrollTo(0,0);
+  try{ history.replaceState(null,'','#'+v); }catch(e){}
+}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+const h=(location.hash||'').replace('#','');
+if(['chart','profile','texts','playbook','burgers','sources'].includes(h)) show(h);
+const glyphs=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const planets=[
+ {g:'☉',n:'Sun',lon:118.3,title:'Sun in Cancer, at the Leo cusp',text:'Her core. Home, loyalty, memory, protection, with a Leo edge of warmth and presence. She decides who is hers and goes to the wall for them.'},
+ {g:'☽',n:'Moon',lon:26,title:'Moon in Aries',text:'Feels fast and hot, says it, moves on. Quick anger, quick forgiveness. Needs action when upset, not a long talk. Do not take the flash personally.'},
+ {g:'AC',n:'Ascendant',lon:276.7,title:'Capricorn rising, Jupiter on it',text:'Composed, capable, a little reserved on first contact, with a big warm presence inside. Lucky when she steps forward.'},
+ {g:'☿',n:'Mercury',lon:130,title:'Mercury in Leo',text:'Speaks with warmth and conviction. At her best when seen and heard. Approximate degree.'},
+ {g:'♀',n:'Venus',lon:128,title:'Venus in Leo',text:'Loves big, loyally, with flair. Needs appreciation out loud. Being taken for granted is the fastest way to lose her.'},
+ {g:'♂',n:'Mars',lon:222,title:'Mars in Scorpio, with Saturn',text:'Strategic, intense, private about her plans, relentless once committed. Does not fight loud; waits.'},
+ {g:'♃',n:'Jupiter',lon:277,title:'Jupiter on the Ascendant',text:'Generosity and luck right at the surface. Bigger than the room, lucky when she moves first.'},
+ {g:'♄',n:'Saturn',lon:220,title:'Saturn in Scorpio, with Mars',text:'The discipline under the drive. Harder on herself than anyone else would be. The work nobody saw is the work she is proudest of.'},
+ {g:'♅',n:'Uranus',lon:250,title:'Uranus in Sagittarius',text:'Generational: a restless streak that wants truth and freedom.'},
+ {g:'♆',n:'Neptune',lon:269,title:'Neptune in late Sagittarius',text:'Generational: faith and imagination.'},
+ {g:'♇',n:'Pluto',lon:209,title:'Pluto in late Libra',text:'Generational: fairness and power in relationships as a lifelong theme.'},
+ {g:'☊',n:'North Node',lon:53,title:'North Node in Taurus',text:'Growth direction: steadiness, simplicity, enjoying what she has instead of guarding against what she might lose.'}
+];
+const svg=document.getElementById('wheel'); const NS='http://www.w3.org/2000/svg';
+const cx=170, cy=170, R=160, Rin=118, Rp=138;
+const asc=276.7;
+function ang(lon){ return (180 + (lon-asc)) * Math.PI/180 * -1 + Math.PI; }
+function pt(r,lon){ const a=ang(lon); return [cx+r*Math.cos(a), cy-r*Math.sin(a)]; }
+function el(t,attrs,parent){ const e=document.createElementNS(NS,t); for(const k in attrs) e.setAttribute(k,attrs[k]); (parent||svg).appendChild(e); return e; }
+el('circle',{cx,cy,r:R,fill:'none',stroke:'#9CC3BE',"stroke-width":1});
+el('circle',{cx,cy,r:Rin,fill:'none',stroke:'#9CC3BE',"stroke-width":1,opacity:.6});
+el('circle',{cx,cy,r:60,fill:'none',stroke:'#9CC3BE',"stroke-width":1,opacity:.35});
+for(let i=0;i<12;i++){
+  const [x1,y1]=pt(Rin,i*30),[x2,y2]=pt(R,i*30);
+  el('line',{x1,y1,x2,y2,stroke:'#9CC3BE',"stroke-width":1,opacity:.7});
+  const [tx,ty]=pt((R+Rin)/2,i*30+15);
+  const t=el('text',{x:tx,y:ty+5,"text-anchor":'middle',class:'sign-label'}); t.style.fontSize='15px'; t.textContent=glyphs[i];
+}
+for(let d=0;d<360;d+=10){ const [x1,y1]=pt(Rin,d),[x2,y2]=pt(Rin-5,d); el('line',{x1,y1,x2,y2,stroke:'#9CC3BE',"stroke-width":1,opacity:.5}); }
+const [ax,ay]=pt(Rin,asc),[dx,dy]=pt(Rin,asc+180); el('line',{x1:ax,y1:ay,x2:dx,y2:dy,stroke:'#F08A6B',"stroke-width":1.5,opacity:.8});
+const [mx,my]=pt(Rin,213.2),[ix,iy]=pt(Rin,33.2); el('line',{x1:mx,y1:my,x2:ix,y2:iy,stroke:'#F08A6B',"stroke-width":1,opacity:.5,"stroke-dasharray":'3 3'});
+const sorted=[...planets].sort((a,b)=>a.lon-b.lon); let last=-99;
+sorted.forEach(p=>{ p.vis=p.lon; if(p.vis-last<7) p.vis=last+7; last=p.vis; });
+const readout=document.getElementById('readout');
+sorted.forEach(p=>{
+  const [x,y]=pt(Rp,p.vis); const [lx,ly]=pt(Rin,p.lon); const [lx2,ly2]=pt(Rp-11,p.vis);
+  el('line',{x1:lx,y1:ly,x2:lx2,y2:ly2,stroke:'#9CC3BE',"stroke-width":1,opacity:.6});
+  const g=el('g',{class:'planet',tabindex:0,role:'button','aria-label':p.title});
+  el('circle',{cx:x,cy:y,r:11,fill:'#2A5F5E',stroke:'#9CC3BE',"stroke-width":1},g);
+  const t=el('text',{x,y:y+4.5,"text-anchor":'middle'},g); t.textContent=p.g; if(p.g==='AC') t.style.fontSize='9px';
+  const sel=()=>{ document.querySelectorAll('.planet').forEach(q=>q.classList.remove('sel')); g.classList.add('sel');
+    readout.innerHTML=`<h3>${p.title}</h3><p>${p.text}</p>`; };
+  g.addEventListener('click',sel); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();} });
+});
+const ct=el('text',{x:cx,y:cy-4,"text-anchor":'middle',class:'sign-label'}); ct.style.fontSize='13px'; ct.textContent='Noemie';
+const ct2=el('text',{x:cx,y:cy+12,"text-anchor":'middle',class:'sign-label'}); ct2.textContent='7·20·84';
+const LLS=['Words','Time','Gifts','Acts','Touch'];
+let ll=store.get('noemie-ll',[0,0,0,0,0]);
+function renderLL(){
+  const box=document.getElementById('ll'); const max=Math.max(...ll);
+  box.innerHTML=LLS.map((n,i)=>`<button class="${max>0&&ll[i]===max?'hot':''}" onclick="bumpLL(${i})" aria-label="${n}: ${ll[i]}"><span class="n">${ll[i]}</span>${n}</button>`).join('');
+  const total=ll.reduce((a,b)=>a+b,0); const note=document.getElementById('ll-note');
+  if(!total) note.textContent='No data yet. Run the experiment for two weeks.';
+  else { const i=ll.indexOf(max); note.textContent=`${total} observations. Leading: ${LLS[i]} (${Math.round(max/total*100)}%). Keep running all five anyway; she notices.`; }
+}
+function bumpLL(i){ ll[i]++; store.set('noemie-ll',ll); renderLL(); }
+function resetLL(){ ll=[0,0,0,0,0]; store.set('noemie-ll',ll); renderLL(); }
+renderLL();
+const TXT={
+ 'Check in':[
+  'No agenda. Just checking on you and yours.',
+  'Week out of 10? One number, no explanation required.',
+  'Thinking about you. That is the whole text.',
+  'How is everybody at home? Real answer.'
+ ],
+ 'Banter':[
+  'Found out you have an Aries Moon. Explains the speed. Not elaborating.',
+  'Your friend application has been escalated to senior leadership. They are scared of you. Positively.',
+  'Cancer Sun, Leo Venus. So you want to feed me AND be thanked for it. Noted.',
+  'Reminder that July 20 is a federal holiday in my house.'
+ ],
+ 'Appreciate her':[
+  'Saw what you did for them. Nobody else noticed. I did.',
+  'You handle more than anyone gives you credit for. Consider this credit.',
+  'Told someone about you today. Said you are the most loyal person I know. Standing by it.',
+  'You make people feel at home. That is rare and I do not take it for granted.'
+ ],
+ 'Options':[
+  'Two options Saturday: cook at mine or hike early. Gut says?',
+  'Game night with your people or a quiet dinner. You pick, I plan.',
+  'Found three things we could do this weekend. Want the list?',
+  'Movie, show, or nothing at all. All three are acceptable answers.'
+ ],
+ 'Go deeper':[
+  'Who is someone you protect that nobody knows you protect?',
+  'What is something you built that you never got thanked for?',
+  'What do you need when you are angry that people usually get wrong?',
+  'What did Queens give you that nobody in Texas understands?',
+  'What are you starting this year that is just yours?'
+ ],
+ 'Her birthday':[
+  'Blocking July 20 now. It is not getting lost in summer on my watch.',
+  'Birthday planning question: big gathering, small table, or both? Wrong answers accepted.',
+  'Your birthday is a hosted event this year. I am hosting. Non-negotiable.'
+ ]
+};
+let cat=Object.keys(TXT)[0], lastIdx=-1;
+function renderCats(){ document.getElementById('cats').innerHTML=Object.keys(TXT).map(c=>`<button class="${c===cat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join(''); }
+function setCat(c){ cat=c; lastIdx=-1; renderCats(); nextTxt(); }
+function nextTxt(){ const pool=TXT[cat]; let i; do{ i=Math.floor(Math.random()*pool.length);}while(pool.length>1&&i===lastIdx); lastIdx=i; document.getElementById('txt').textContent=pool[i]; document.getElementById('copybtn').textContent='Copy'; }
+async function copyTxt(){ const t=document.getElementById('txt').textContent; const b=document.getElementById('copybtn'); try{ await navigator.clipboard.writeText(t); b.textContent='Copied'; }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); b.textContent='Copied';}catch(_){ b.textContent='Long-press to copy'; } document.body.removeChild(ta);} setTimeout(()=>b.textContent='Copy',1500); }
+renderCats(); nextTxt();
+const notes=document.getElementById('notes'); notes.value=store.get('noemie-notes','');
+let nt; notes.addEventListener('input',()=>{ clearTimeout(nt); nt=setTimeout(()=>{ store.set('noemie-notes',notes.value); document.getElementById('notesnote').textContent='Saved on this phone.'; },400); document.getElementById('notesnote').textContent='Saving…'; });
+const STEPS=[
+ {t:'Appreciate her out loud once a week',p:'One specific thing, said in front of someone or in writing.',w:'Venus and Mercury in Leo. Appreciation is oxygen.'},
+ {t:'Learn her people',p:'Names, relationships, what they are going through. Log them in the notes.',w:'Cancer Sun. Her circle is her heart.'},
+ {t:'Survive one flash without flinching',p:'When she gets hot, stay steady, own your part fast, move on.',w:'Aries Moon. Quick anger, quick forgiveness, if you do not escalate.'},
+ {t:'Bring her options, not plans',p:'Two or three real choices. Let her gut pick.',w:'Generator strategy: respond, do not initiate.'},
+ {t:'Run all five love languages on purpose',p:'Small doses of each. Log which one lands on the Her tab.',w:'Unknown starting point; let the tracker decide.'},
+ {t:'Name the invisible work',p:'Notice something she did that nobody saw and tell her.',w:'Mars-Saturn in Scorpio near the Midheaven.'}
+];
+let done=store.get('noemie-steps',[]);
+function renderSteps(){
+  const box=document.getElementById('steps');
+  box.innerHTML=STEPS.map((s,i)=>`<div class="step ${done.includes(i)?'done':''}">
+    <button class="chk" onclick="toggleStep(${i})" aria-pressed="${done.includes(i)}" aria-label="Mark step ${i+1} done"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg></button>
+    <div class="txt"><h3>${s.t}</h3><p>${s.p}</p><div class="why">${s.w}</div></div></div>`).join('');
+  document.getElementById('pbar').style.width=(done.length/STEPS.length*100)+'%';
+  document.getElementById('pnote').textContent=`${done.length} of ${STEPS.length}`+(done.length===STEPS.length?' — application approved.':'');
+}
+function toggleStep(i){ done=done.includes(i)?done.filter(x=>x!==i):[...done,i]; store.set('noemie-steps',done); renderSteps(); }
+renderSteps();
+const DEFAULT_B=[
+ {n:'Cook a meal together at her place or yours',s:'Cancer, Gate 50'},
+ {n:'A game night with her people',s:'Her circle is the point'},
+ {n:'Do something physical: hike, bike, climb',s:'Aries Moon, Generator'},
+ {n:'Build or fix something together',s:'Life Path 4'},
+ {n:'A show where she gets to dress up',s:'Leo Venus'},
+ {n:'A day trip with no agenda',s:'Let her respond to what shows up'},
+ {n:'Her July 20 birthday, hosted properly',s:'Gathering plus spotlight'}
+];
+let burgers=store.get('noemie-burgers', DEFAULT_B.map(b=>({...b,r:0})));
+function renderBurgers(){
+  const box=document.getElementById('burgers');
+  const list=[...burgers].map((b,i)=>({...b,i})).sort((a,b)=>b.r-a.r);
+  box.innerHTML=list.map((b,k)=>`<div class="burger">
+    <div class="rank">${b.r?k+1:'·'}</div>
+    <div class="name"><b>${b.n}</b><span>${b.s||''}</span></div>
+    <div class="stars" role="group" aria-label="Rate ${b.n}">${[1,2,3,4,5].map(s=>`<button class="${b.r>=s?'on':''}" onclick="rate(${b.i},${s})" aria-label="${s} stars">★</button>`).join('')}</div>
+  </div>`).join('');
+}
+function rate(i,s){ burgers[i].r = burgers[i].r===s?0:s; store.set('noemie-burgers',burgers); renderBurgers(); }
+function addBurger(){ const inp=document.getElementById('newb'); const v=inp.value.trim(); if(!v) return; burgers.push({n:v,s:'Her idea',r:0}); inp.value=''; store.set('noemie-burgers',burgers); renderBurgers(); }
+document.getElementById('newb').addEventListener('keydown',e=>{ if(e.key==='Enter') addBurger(); });
+renderBurgers();
+</script>
+</body>
+</html>
